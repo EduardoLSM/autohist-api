@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  EMPLOYEE
+}
+
+model Office {
+  id          String   @id @default(cuid())
+  name        String
+  cnpj        String   @unique
+  phone       String
+  state       String
+  city        String
+  email       String   @unique
+  password    String
+  plan        String   @default("FREE")
+  createdAt   DateTime @default(now())
+
+  users         User[]
+  vehicles      Vehicle[]
+  serviceOrders ServiceOrder[]
+}
+
+model User {
+  id                     String   @id @default(cuid())
+
+  officeId               String
+  office                 Office   @relation(fields: [officeId], references: [id])
+
+  name                   String
+  username               String   @unique
+  email                  String   @unique
+  password               String
+
+  jobTitle               String   @default("Funcionário")
+  role                   UserRole @default(EMPLOYEE)
+
+  canCreateOrders        Boolean @default(true)
+  canEditHistory         Boolean @default(false)
+  canDeleteRecords       Boolean @default(false)
+  canSearchHistory       Boolean @default(true)
+  canViewAllOrders       Boolean @default(false)
+  canManageEmployees     Boolean @default(false)
+
+  createdAt              DateTime @default(now())
+
+  serviceOrders          ServiceOrder[]
+}
+
+model Vehicle {
+  id          String   @id @default(cuid())
+  officeId    String
+  office      Office   @relation(fields: [officeId], references: [id])
+
+  plate       String
+  category    String
+  mileage     Int
+
+  createdAt   DateTime @default(now())
+
+  serviceOrders ServiceOrder[]
+}
+
+model ServiceOrder {
+  id              String   @id @default(cuid())
+
+  officeId        String
+  office          Office   @relation(fields: [officeId], references: [id])
+
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+
+  serviceType     String
+  description     String
+  mileage         Int
+  parts           String
+
+  createdAt       DateTime @default(now())
+}
